@@ -24,11 +24,13 @@ public class GeminiTriageService {
     private static final Logger log =
             LoggerFactory.getLogger(GeminiTriageService.class);
 
+
     private static final List<String> CATEGORIES = List.of(
             "FINANCEIRA", "EMOCIONAL", "SAUDE",
             "MORADIA", "JURIDICA", "VIOLENCIA",
-            "APOIO_FAMILIAR"
+            "APOIO_FAMILIAR", "ACADEMICA"
     );
+
 
     private final String apiKey;
     private final JsonMapper jsonMapper;
@@ -50,7 +52,7 @@ public class GeminiTriageService {
 
             Categorias permitidas:
             FINANCEIRA, EMOCIONAL, SAUDE, MORADIA,
-            JURIDICA, VIOLENCIA, APOIO_FAMILIAR.
+            JURIDICA, VIOLENCIA, APOIO_FAMILIAR,ACADEMICA.
 
             Regras:
             1. Identifique apenas necessidades sustentadas
@@ -91,7 +93,25 @@ public class GeminiTriageService {
                 ou pedido explícito de apoio emocional,
                 identifique EMOCIONAL mesmo que também
                 existam dificuldades materiais.
+                       
+            15. Classifique ACADEMICA quando houver evidência
+                de dificuldade para continuar estudando,
+                risco de abandono dos estudos, necessidade
+                de adaptação acadêmica ou orientação
+                relacionada à gestação ou maternidade.
                 
+            16. Exemplo: "Estou grávida e tenho medo de
+                abandonar a faculdade por causa disso"
+                justifica a categoria ACADEMICA.
+                
+            17. Considere todo o histórico enviado.
+                Se a pessoa já explicou sua dificuldade
+                acadêmica, não repita perguntas sobre
+                qual tipo de apoio ela procura.
+                
+            18. Não classifique FINANCEIRA, EMOCIONAL
+                ou outras categorias sem evidências
+                específicas para cada uma.    
 
             Retorne apenas o JSON do esquema fornecido.
             """;

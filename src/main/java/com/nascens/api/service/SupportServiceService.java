@@ -1,3 +1,4 @@
+
 package com.nascens.api.service;
 
 import com.nascens.api.dto.SupportServiceDTO;
@@ -27,7 +28,8 @@ public class SupportServiceService {
             "MORADIA",
             "JURIDICA",
             "VIOLENCIA",
-            "APOIO_FAMILIAR"
+            "APOIO_FAMILIAR",
+            "ACADEMICA"
     );
 
     @Transactional(readOnly = true)

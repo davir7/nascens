@@ -1,40 +1,66 @@
+
 package com.nascens.api.service;
 
 import com.nascens.api.dto.SupportServiceDTO;
-import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
 
 @Service
-@RequiredArgsConstructor
 public class RecommendationService {
 
     private final SupportServiceService supportService;
+    private final NamedParameterJdbcTemplate jdbc;
 
-    // Mantido para compatibilidade com o código e testes antigos.
+    @Autowired
+    public RecommendationService(
+            SupportServiceService supportService,
+            NamedParameterJdbcTemplate jdbc
+    ) {
+        this.supportService = supportService;
+        this.jdbc = jdbc;
+    }
+
+    // Compatibilidade com testes unitários antigos
+    // que instanciam o serviço sem acesso ao banco.
+    public RecommendationService(
+            SupportServiceService supportService
+    ) {
+        this.supportService = supportService;
+        this.jdbc = null;
+    }
+
     public List<SupportServiceDTO> recommend(
             List<String> needs,
             String city,
             String state
     ) {
-        return recommendWithCoverage(needs, city, state).services();
+        return recommendWithCoverage(
+                needs, city, state, null
+        ).services();
     }
 
-    // Retorna os serviços e informa quais necessidades
-    // possuem correspondências na base de dados.
     public RecommendationResult recommendWithCoverage(
             List<String> needs,
             String city,
             String state
     ) {
+        return recommendWithCoverage(
+                needs, city, state, null
+        );
+    }
 
+    // Método com contexto universitário.
+    public RecommendationResult recommendWithCoverage(
+            List<String> needs,
+            String city,
+            String state,
+            String universityCode
+    ) {
         if (needs == null || needs.isEmpty()) {
-            return new RecommendationResult(
-                    List.of(),
-                    List.of(),
-                    List.of()
-            );
+            return emptyResult();
         }
 
         Set<String> uniqueNeeds = new LinkedHashSet<>();
@@ -45,36 +71,65 @@ public class RecommendationService {
             }
         }
 
-        Map<Long, Candidate> candidates = new LinkedHashMap<>();
-        Set<String> matchedNeeds = new LinkedHashSet<>();
+        Map<String, List<SupportServiceDTO>> matchesByNeed =
+                new LinkedHashMap<>();
 
-        // Consultar o banco para cada necessidade.
+        Set<Long> serviceIds = new LinkedHashSet<>();
+
         for (String need : uniqueNeeds) {
 
             List<SupportServiceDTO> matches =
                     supportService.findByNeedAndLocation(
-                            need,
-                            city,
-                            state
+                            need, city, state
                     );
 
-            if (!matches.isEmpty()) {
-                matchedNeeds.add(need);
+            matchesByNeed.put(need, matches);
+
+            for (SupportServiceDTO service : matches) {
+                if (service.id() != null) {
+                    serviceIds.add(service.id());
+                }
             }
+        }
+
+        // Consultar regras de público-alvo no banco.
+        Map<Long, ServiceAudience> audiences =
+                loadAudiences(serviceIds);
+
+        Map<Long, Candidate> candidates =
+                new LinkedHashMap<>();
+
+        Set<String> matchedNeeds =
+                new LinkedHashSet<>();
+
+        for (String need : uniqueNeeds) {
+
+            List<SupportServiceDTO> matches =
+                    matchesByNeed.get(need);
 
             for (SupportServiceDTO service : matches) {
 
-                Candidate candidate = candidates.computeIfAbsent(
+                if (!canRecommend(
                         service.id(),
-                        id -> new Candidate(service)
-                );
+                        universityCode,
+                        audiences
+                )) {
+                    continue;
+                }
+
+                matchedNeeds.add(need);
+
+                Candidate candidate =
+                        candidates.computeIfAbsent(
+                                service.id(),
+                                id -> new Candidate(service)
+                        );
 
                 candidate.matchedNeeds.add(need);
             }
         }
 
-        // Preservar o ranking existente:
-        // serviços que atendem mais necessidades primeiro.
+        // Ranking original preservado.
         List<SupportServiceDTO> rankedServices =
                 candidates.values()
                         .stream()
@@ -96,20 +151,97 @@ public class RecommendationService {
                         .map(c -> c.service)
                         .toList();
 
-        // Categorias com pelo menos um serviço correspondente.
-        List<String> needsWithServices = uniqueNeeds.stream()
-                .filter(matchedNeeds::contains)
-                .toList();
+        List<String> needsWithServices =
+                uniqueNeeds.stream()
+                        .filter(matchedNeeds::contains)
+                        .toList();
 
-        // Categorias sem serviço correspondente encontrado.
-        List<String> needsWithoutServices = uniqueNeeds.stream()
-                .filter(need -> !matchedNeeds.contains(need))
-                .toList();
+        List<String> needsWithoutServices =
+                uniqueNeeds.stream()
+                        .filter(
+                                need -> !matchedNeeds.contains(need)
+                        )
+                        .toList();
 
         return new RecommendationResult(
                 rankedServices,
                 needsWithServices,
                 needsWithoutServices
+        );
+    }
+
+    private Map<Long, ServiceAudience> loadAudiences(
+            Set<Long> serviceIds
+    ) {
+        if (jdbc == null || serviceIds.isEmpty()) {
+            return Map.of();
+        }
+
+        String sql = """
+                SELECT id, target_audience, university_code
+                FROM support_services
+                WHERE id IN (:ids)
+                """;
+
+        List<ServiceAudience> rows = jdbc.query(
+                sql,
+                Map.of("ids", serviceIds),
+                (rs, rowNum) -> new ServiceAudience(
+                        rs.getLong("id"),
+                        rs.getString("target_audience"),
+                        rs.getString("university_code")
+                )
+        );
+
+        Map<Long, ServiceAudience> result =
+                new HashMap<>();
+
+        for (ServiceAudience row : rows) {
+            result.put(row.id(), row);
+        }
+
+        return result;
+    }
+
+    private boolean canRecommend(
+            Long serviceId,
+            String universityCode,
+            Map<Long, ServiceAudience> audiences
+    ) {
+        // Compatibilidade com testes antigos.
+        if (jdbc == null) {
+            return true;
+        }
+
+        ServiceAudience audience =
+                audiences.get(serviceId);
+
+        // Sem metadados válidos, não recomendar.
+        if (audience == null) {
+            return false;
+        }
+
+        if ("GENERAL".equalsIgnoreCase(
+                audience.targetAudience()
+        )) {
+            return true;
+        }
+
+        return "UNIVERSITY_STUDENT".equalsIgnoreCase(
+                audience.targetAudience()
+        )
+                && universityCode != null
+                && !universityCode.isBlank()
+                && universityCode.equalsIgnoreCase(
+                audience.universityCode()
+        );
+    }
+
+    private RecommendationResult emptyResult() {
+        return new RecommendationResult(
+                List.of(),
+                List.of(),
+                List.of()
         );
     }
 
@@ -120,10 +252,18 @@ public class RecommendationService {
     ) {
         public RecommendationResult {
             services = List.copyOf(services);
-            needsWithServices = List.copyOf(needsWithServices);
-            needsWithoutServices = List.copyOf(needsWithoutServices);
+            needsWithServices =
+                    List.copyOf(needsWithServices);
+            needsWithoutServices =
+                    List.copyOf(needsWithoutServices);
         }
     }
+
+    private record ServiceAudience(
+            Long id,
+            String targetAudience,
+            String universityCode
+    ) {}
 
     private static class Candidate {
 

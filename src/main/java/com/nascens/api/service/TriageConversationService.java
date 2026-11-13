@@ -68,7 +68,8 @@ public class TriageConversationService {
         return triageService.analyzeMessages(
                 cleanedMessages,
                 request.city(),
-                request.state()
+                request.state(),
+                request.universityCode()
         );
     }
 }

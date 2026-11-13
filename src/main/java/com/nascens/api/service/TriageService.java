@@ -1,4 +1,3 @@
-
 package com.nascens.api.service;
 
 import com.nascens.api.dto.*;
@@ -19,17 +18,35 @@ public class TriageService {
         return analyzeMessages(
                 List.of(request.message()),
                 request.city(),
-                request.state()
+                request.state(),
+                request.universityCode()
         );
     }
 
+    // Preserva a compatibilidade com o código
+    // e os testes anteriores.
     public TriageResponseDTO analyzeMessages(
             List<String> messages,
             String city,
             String state
     ) {
+        return analyzeMessages(
+                messages,
+                city,
+                state,
+                null
+        );
+    }
 
-        // 1. Verificar possíveis situações de urgência
+    // Novo fluxo com contexto universitário opcional.
+    public TriageResponseDTO analyzeMessages(
+            List<String> messages,
+            String city,
+            String state,
+            String universityCode
+    ) {
+
+        // 1. Verificar possíveis situações de urgência.
         Set<UrgencyType> detectedTypes =
                 EnumSet.noneOf(UrgencyType.class);
 
@@ -44,8 +61,7 @@ public class TriageService {
             actions.addAll(result.actions());
         }
 
-        // 2. Priorizar orientações de urgência
-        // sem chamar o Gemini
+        // 2. Priorizar urgências sem chamar o Gemini.
         if (!detectedTypes.isEmpty()) {
 
             UrgencyDTO urgency = new UrgencyDTO(
@@ -69,23 +85,27 @@ public class TriageService {
             );
         }
 
-        // 3. Reunir o histórico da conversa
+        // 3. Reunir o histórico da conversa.
         String fullContext = String.join("\n\n", messages);
 
-        // 4. Identificar necessidades com Gemini
+        // 4. Identificar necessidades usando Gemini.
         AiTriageResult analysis =
                 geminiService.analyze(fullContext);
 
-        // 5. Buscar serviços correspondentes
+        // 5. Recomendar serviços considerando:
+        // - necessidades
+        // - localização
+        // - universidade informada (opcional)
         RecommendationService.RecommendationResult recommendation =
                 recommendationService.recommendWithCoverage(
                         analysis.needs(),
                         city,
-                        state
+                        state,
+                        universityCode
                 );
 
-        // 6. Fazer perguntas complementares apenas
-        // se nenhuma necessidade foi identificada
+        // 6. Pedir esclarecimento somente quando
+        // nenhuma necessidade foi identificada.
         boolean clarificationNeeded =
                 analysis.needs().isEmpty()
                         && analysis.clarificationNeeded()
@@ -96,8 +116,7 @@ public class TriageService {
                 ? analysis.clarifyingQuestion()
                 : "";
 
-        // 7. Retornar o resultado completo
-
+        // 7. Retornar a resposta completa.
         return new TriageResponseDTO(
                 analysis.needs(),
                 recommendation.services(),
@@ -108,11 +127,8 @@ public class TriageService {
                 recommendation.needsWithServices(),
                 recommendation.needsWithoutServices()
         );
-
     }
 
-    // Converte os tipos de urgência para
-    // as categorias de necessidade existentes
     private String toNeedType(UrgencyType type) {
         return switch (type) {
             case MEDICAL -> "SAUDE";
