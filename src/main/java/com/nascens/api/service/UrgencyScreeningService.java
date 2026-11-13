@@ -32,7 +32,12 @@ public class UrgencyScreeningService {
                     "\\bvisao turva\\b",
                     "\\bminha bolsa (?:rompeu|estourou)\\b",
                     "\\bperdi liquido amniotico\\b",
-                    "\\bbebe (?:nao mexe|parou de mexer)\\b"
+                    "\\bbebe (?:nao mexe|parou de mexer)\\b",
+                    "\\bdor de cabeca (?:forte|intensa|que nao passa)\\b",
+                    "\\bvisao (?:esta |ficou )?turva\\b",
+                    "\\bfebre (?:de )?(?:37[.,][89]\\d*|3[8-9](?:[.,]\\d+)?|4[0-2](?:[.,]\\d+)?)(?:\\s*(?:graus|°c))?\\b",
+                    "\\bfebre (?:muito )?alta\\b"
+
             ),
 
             UrgencyType.VIOLENCE, patterns(
@@ -44,7 +49,10 @@ public class UrgencyScreeningService {
                     "\\bestao me batendo\\b",
                     "\\b(?:ele|ela|meu marido) esta me batendo\\b",
                     "\\bestou em perigo agora\\b",
-                    "\\b(?:ele|ela) vai me matar\\b"
+                    "\\b(?:ele|ela) vai me matar\\b",
+                    "\\b(?:ele|ela|meu marido|meu namorado|meu companheiro) me bateu\\b",
+                    "\\bme agrediu\\b"
+
             ),
 
             UrgencyType.SELF_HARM, patterns(
@@ -52,7 +60,11 @@ public class UrgencyScreeningService {
                     "\\b(?:quero|vou) tirar minha vida\\b",
                     "\\bnao quero mais viver\\b",
                     "\\b(?:penso|estou pensando) em suicidio\\b",
-                    "\\b(?:vou|pretendo) me suicidar\\b"
+                    "\\b(?:vou|pretendo) me suicidar\\b",
+                    "\\b(?:quero|vou|penso em|estou pensando em) me machucar\\b",
+                    "\\b(?:quero|vou) acabar com (?:a )?minha vida\\b",
+                    "\\bnao tenho vontade de viver\\b"
+
             )
     );
 

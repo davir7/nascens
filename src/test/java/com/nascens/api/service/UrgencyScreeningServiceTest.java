@@ -68,6 +68,8 @@ class UrgencyScreeningServiceTest {
         assertEquals(2, result.types().size());
         assertTrue(
                 result.types().contains(UrgencyType.MEDICAL)
+
+
         );
         assertTrue(
                 result.types().contains(UrgencyType.VIOLENCE)

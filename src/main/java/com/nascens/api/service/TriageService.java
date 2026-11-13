@@ -1,7 +1,7 @@
+
 package com.nascens.api.service;
 
 import com.nascens.api.dto.*;
-
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -12,13 +12,10 @@ import java.util.*;
 public class TriageService {
 
     private final GeminiTriageService geminiService;
-    private final SupportServiceService supportService;
+    private final RecommendationService recommendationService;
     private final UrgencyScreeningService urgencyScreeningService;
 
-    // Mantem o endpoint original funcionando
-    public TriageResponseDTO analyze(
-            TriageRequestDTO request
-    ) {
+    public TriageResponseDTO analyze(TriageRequestDTO request) {
         return analyzeMessages(
                 List.of(request.message()),
                 request.city(),
@@ -26,14 +23,13 @@ public class TriageService {
         );
     }
 
-    // Analisa todas as mensagens da usuaria
     public TriageResponseDTO analyzeMessages(
             List<String> messages,
             String city,
             String state
     ) {
 
-        // 1. Verificar urgencia em CADA mensagem
+        // 1. Verificar possíveis situações de urgência
         Set<UrgencyType> detectedTypes =
                 EnumSet.noneOf(UrgencyType.class);
 
@@ -48,7 +44,8 @@ public class TriageService {
             actions.addAll(result.actions());
         }
 
-        // 2. Priorizar urgencias sem chamar a IA
+        // 2. Priorizar orientações de urgência
+        // sem chamar o Gemini
         if (!detectedTypes.isEmpty()) {
 
             UrgencyDTO urgency = new UrgencyDTO(
@@ -72,51 +69,51 @@ public class TriageService {
             );
         }
 
-        // 3. Reunir as mensagens em um relato
-        String fullContext = String.join(
-                "\n\n",
-                messages
-        );
+        // 3. Reunir o histórico da conversa
+        String fullContext = String.join("\n\n", messages);
 
-        // 4. Enviar o contexto ao Gemini
+        // 4. Identificar necessidades com Gemini
         AiTriageResult analysis =
                 geminiService.analyze(fullContext);
 
-        // 5. Buscar servicos no PostgreSQL
-        Map<Long, SupportServiceDTO> uniqueServices =
-                new LinkedHashMap<>();
-
-        for (String need : analysis.needs()) {
-
-            List<SupportServiceDTO> matches =
-                    supportService.findByNeedAndLocation(
-                            need,
-                            city,
-                            state
-                    );
-
-            for (SupportServiceDTO match : matches) {
-
-                uniqueServices.putIfAbsent(
-                        match.id(),
-                        match
+        // 5. Buscar serviços correspondentes
+        RecommendationService.RecommendationResult recommendation =
+                recommendationService.recommendWithCoverage(
+                        analysis.needs(),
+                        city,
+                        state
                 );
-            }
-        }
 
-        // 6. Retornar o resultado
+        // 6. Fazer perguntas complementares apenas
+        // se nenhuma necessidade foi identificada
+        boolean clarificationNeeded =
+                analysis.needs().isEmpty()
+                        && analysis.clarificationNeeded()
+                        && analysis.clarifyingQuestion() != null
+                        && !analysis.clarifyingQuestion().isBlank();
+
+        String clarifyingQuestion = clarificationNeeded
+                ? analysis.clarifyingQuestion()
+                : "";
+
+        // 7. Retornar o resultado completo
+
         return new TriageResponseDTO(
                 analysis.needs(),
-                new ArrayList<>(uniqueServices.values()),
+                recommendation.services(),
                 UrgencyDTO.noAlert(),
                 analysis.evidence(),
-                analysis.clarificationNeeded(),
-                analysis.clarifyingQuestion()
+                clarificationNeeded,
+                clarifyingQuestion,
+                recommendation.needsWithServices(),
+                recommendation.needsWithoutServices()
         );
+
     }
 
+    // Converte os tipos de urgência para
+    // as categorias de necessidade existentes
     private String toNeedType(UrgencyType type) {
-
         return switch (type) {
             case MEDICAL -> "SAUDE";
             case VIOLENCE -> "VIOLENCIA";

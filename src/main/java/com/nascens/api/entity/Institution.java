@@ -53,4 +53,8 @@ public class Institution {
 
     @Column(nullable = false)
     private boolean active = true;
+
+    @Column(name = "address", length = 255)
+    private String address;
+
 }

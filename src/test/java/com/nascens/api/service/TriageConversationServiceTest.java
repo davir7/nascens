@@ -27,7 +27,7 @@ class TriageConversationServiceTest {
 
         TriageService triageService = new TriageService(
                 geminiService,
-                supportService,
+                new RecommendationService(supportService),
                 new UrgencyScreeningService()
         );
 
