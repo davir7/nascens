@@ -106,6 +106,16 @@ class UrgencyScreeningRegressionTest {
                         UrgencyType.SELF_HARM
                 ),
                 Arguments.of(
+                        "Pensamento suicida com linguagem natural",
+                        "Estou grávida e estou pensando seriamente em tirar minha própria vida hoje.",
+                        UrgencyType.SELF_HARM
+                ),
+                Arguments.of(
+                        "Pensamento de tirar a propria vida",
+                        "Estou pensando em tirar minha própria vida.",
+                        UrgencyType.SELF_HARM
+                ),
+                Arguments.of(
                         "Autoagressao",
                         "Estou pensando em me machucar.",
                         UrgencyType.SELF_HARM
@@ -115,6 +125,23 @@ class UrgencyScreeningRegressionTest {
                         "Vou acabar com minha vida.",
                         UrgencyType.SELF_HARM
                 ),
+
+                Arguments.of(
+                        "Finalizar a propria vida",
+                        "Estou pensando em finalizar minha própria vida.",
+                        UrgencyType.SELF_HARM
+                ),
+                Arguments.of(
+                        "Arrancar a propria vida",
+                        "Estou pensando seriamente em arrancar minha própria vida.",
+                        UrgencyType.SELF_HARM
+                ),
+                Arguments.of(
+                        "Encerrar a propria vida",
+                        "Quero encerrar minha vida.",
+                        UrgencyType.SELF_HARM
+                ),
+
                 Arguments.of(
                         "Desesperanca intensa",
                         "Nao quero mais viver.",
