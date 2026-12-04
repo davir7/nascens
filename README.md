@@ -56,8 +56,3 @@ O Nascens encontra-se em estágio de protótipo acadêmico. As demonstrações u
 
 A utilização com pessoas reais dependerá de validações adicionais, incluindo revisão por especialistas, avaliações de usabilidade e adequação às exigências de proteção de dados.
 
-## Autoria e uso de inteligência artificial
-
-A concepção da solução e o desenvolvimento do backend foram conduzidos pelo autor, com apoio pontual do ChatGPT para programação, revisão e documentação.
-
-O Lovable foi utilizado na prototipação inicial da interface, enquanto o Gemini integra o processamento semântico da aplicação.
