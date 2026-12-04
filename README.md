@@ -56,3 +56,70 @@ O Nascens encontra-se em estágio de protótipo acadêmico. As demonstrações u
 
 A utilização com pessoas reais dependerá de validações adicionais, incluindo revisão por especialistas, avaliações de usabilidade e adequação às exigências de proteção de dados.
 
+## Como executar o Nascens localmente
+
+### Pré-requisitos
+
+- Java 21
+- PostgreSQL
+- Node.js e npm
+- Chave própria da API Gemini para utilizar as funcionalidades de inteligência artificial
+
+### 1. Configurar o banco de dados
+
+Crie um banco PostgreSQL local e execute, na ordem, os scripts disponíveis na pasta `database/`:
+
+1. `01_schema.sql`
+2. `02_institutions.sql`
+3. `03_support_services.sql`
+4. `04_service_needs.sql`
+
+Configure os parâmetros de conexão conforme o arquivo `src/main/resources/application.properties`.
+
+### 2. Configurar a inteligência artificial
+
+O backend utiliza a variável de ambiente `GEMINI_API_KEY` para acessar a API Gemini.
+
+Configure também `DB_PASSWORD` com a senha do PostgreSQL, além dos demais parâmetros de conexão necessários.
+
+As credenciais devem ser fornecidas localmente, nunca inseridas no repositório público.
+
+### 3. Iniciar o backend
+
+No terminal do Windows, dentro da pasta do backend:
+
+```powershell
+.\mvnw.cmd spring-boot:run
+```
+
+### 4. Iniciar o frontend
+
+Em outro terminal, dentro da pasta do frontend:
+
+```bash
+npm ci
+npm run dev
+```
+
+O frontend utiliza `http://localhost:8080` como endereço padrão do backend. Caso a API esteja em outro endereço, configure `VITE_API_BASE_URL`.
+
+### 5. Executar os testes
+
+No backend:
+
+```powershell
+.\mvnw.cmd clean test
+```
+
+No frontend:
+
+```bash
+npm test
+```
+
+### Observações
+
+O Nascens é um protótipo acadêmico destinado a demonstrações com dados fictícios. A execução completa das funcionalidades semânticas depende de uma chave válida da API Gemini.
+
+Nenhuma credencial pessoal é disponibilizada publicamente por razões de segurança.
+
