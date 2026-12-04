@@ -2,7 +2,7 @@
 
 **Plataforma de acolhimento e orientação com inteligência artificial para estudantes gestantes.**
 
-O Nascens é um protótipo web desenvolvido para oferecer orientação inicial a estudantes gestantes em situação de vulnerabilidade, facilitando a identificação de necessidades e o acesso a informações sobre serviços de apoio, com foco na permanência universitária.
+O Nascens é um protótipo web desenvolvido para oferecer orientação inicial a estudantes gestantes em situação de vulnerabilidade, facilitando a identificação de necessidades e o acesso a informações sobre serviços de amparo, com foco na permanência universitária, no acolhimento à maternidade e na proteção da vida da gestante e do bebê, desde a gestação.
 
 ## Tecnologias utilizadas
 
@@ -23,38 +23,10 @@ O Nascens é um protótipo web desenvolvido para oferecer orientação inicial a
 
 ## Estrutura do repositório
 
-- `src/` — Código-fonte do backend.
-- `database/` — Scripts relacionados ao banco de dados.
+- `src/` — Código-fonte do backend e configurações da aplicação.
+- `database/` — Scripts de estruturação e povoamento do banco de dados.
 - `pom.xml` — Dependências e configuração do Maven.
-- `mvnw` e `mvnw.cmd` — Maven Wrapper.
-
-## Testes e validação
-
-O backend registrou **47 testes automatizados aprovados**, incluindo verificações relacionadas à triagem, identificação de urgências e funcionamento dos componentes.
-
-A validação do protótipo também incluiu simulações com relatos fictícios e testes de integração.
-
-### Configuração da inteligência artificial
-
-O Nascens utiliza a API do Google Gemini para interpretação semântica dos relatos.
-
-Para reproduzir integralmente as funcionalidades de inteligência artificial, é necessário obter uma chave própria no Google AI Studio e configurá-la no ambiente do backend, conforme a configuração da aplicação.
-
-Por motivos de segurança, nenhuma chave de API pessoal é disponibilizada no repositório público.
-
-O projeto também possui testes automatizados e foi validado com cenários fictícios. A execução das funcionalidades dependentes do Gemini exige credenciais válidas.
-
-## Frontend
-
-O frontend está disponível em um repositório separado:
-
-https://github.com/davir7/nascens-frontend
-
-## Estado do projeto
-
-O Nascens encontra-se em estágio de protótipo acadêmico. As demonstrações utilizam dados fictícios. A solução não substitui atendimento médico, psicológico, jurídico ou assistência profissional especializada.
-
-A utilização com pessoas reais dependerá de validações adicionais, incluindo revisão por especialistas, avaliações de usabilidade e adequação às exigências de proteção de dados.
+- `mvnw` e `mvnw.cmd` — Maven Wrapper para execução do projeto.
 
 ## Como executar o Nascens localmente
 
@@ -63,7 +35,7 @@ A utilização com pessoas reais dependerá de validações adicionais, incluind
 - Java 21
 - PostgreSQL
 - Node.js e npm
-- Chave própria da API Gemini para utilizar as funcionalidades de inteligência artificial
+- Chave própria da API Gemini para as funcionalidades de inteligência artificial
 
 ### 1. Configurar o banco de dados
 
@@ -76,50 +48,66 @@ Crie um banco PostgreSQL local e execute, na ordem, os scripts disponíveis na p
 
 Configure os parâmetros de conexão conforme o arquivo `src/main/resources/application.properties`.
 
-### 2. Configurar a inteligência artificial
+### 2. Configurar as variáveis de ambiente
 
-O backend utiliza a variável de ambiente `GEMINI_API_KEY` para acessar a API Gemini.
+O backend utiliza as seguintes variáveis de ambiente:
 
-Configure também `DB_PASSWORD` com a senha do PostgreSQL, além dos demais parâmetros de conexão necessários.
+- `DB_PASSWORD` — Senha de acesso ao PostgreSQL.
+- `GEMINI_API_KEY` — Chave de acesso à API Gemini.
 
-As credenciais devem ser fornecidas localmente, nunca inseridas no repositório público.
+Uma chave própria pode ser obtida no [Google AI Studio](https://aistudio.google.com/).
+
+Configure também os demais parâmetros de conexão com o banco, caso necessário.
+
+Por motivos de segurança, nenhuma credencial pessoal é disponibilizada no repositório público. As funcionalidades dependentes do Gemini exigem uma chave válida.
 
 ### 3. Iniciar o backend
 
-No terminal do Windows, dentro da pasta do backend:
+No terminal do Windows, dentro da pasta do backend, execute:
 
 ```powershell
 .\mvnw.cmd spring-boot:run
 ```
 
+O backend utiliza, por padrão, o endereço `http://localhost:8080`.
+
 ### 4. Iniciar o frontend
 
-Em outro terminal, dentro da pasta do frontend:
+O frontend está disponível em um repositório separado:
+
+https://github.com/davir7/nascens-frontend
+
+Após obter o código, abra outro terminal na pasta do frontend e execute:
 
 ```bash
 npm ci
 npm run dev
 ```
 
-O frontend utiliza `http://localhost:8080` como endereço padrão do backend. Caso a API esteja em outro endereço, configure `VITE_API_BASE_URL`.
+Por padrão, o frontend utiliza `http://localhost:8080` para acessar o backend. Se necessário, configure a variável `VITE_API_BASE_URL` com o endereço correspondente à API.
 
-### 5. Executar os testes
+## Testes e validação
 
-No backend:
+O backend registrou **47 testes automatizados aprovados**, incluindo verificações relacionadas à triagem, à identificação de urgências e ao funcionamento dos componentes.
+
+A validação técnica também incluiu testes de integração e simulações com relatos fictícios.
+
+Para executar os testes do backend, utilize:
 
 ```powershell
 .\mvnw.cmd clean test
 ```
 
-No frontend:
+Para executar os testes do frontend, utilize:
 
 ```bash
 npm test
 ```
 
-### Observações
+## Estado atual e limitações
 
-O Nascens é um protótipo acadêmico destinado a demonstrações com dados fictícios. A execução completa das funcionalidades semânticas depende de uma chave válida da API Gemini.
+O Nascens encontra-se em estágio de **protótipo acadêmico**, destinado a demonstrações com dados fictícios.
 
-Nenhuma credencial pessoal é disponibilizada publicamente por razões de segurança.
+A solução não substitui atendimento médico, psicológico, jurídico ou assistência profissional especializada. Sua utilização com pessoas reais dependerá de validações adicionais, incluindo revisão por especialistas, avaliações de usabilidade e adequação às exigências de proteção de dados.
 
+O código-fonte é disponibilizado para consulta, análise técnica e reprodução do protótipo, respeitadas as dependências e configurações necessárias.
